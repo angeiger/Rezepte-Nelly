@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nellys Tagesrezept</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Jeden Tag ein Gemüse-betontes Rezept aus der levantinisch-mediterranen Küche, mit Filtern und Nährwerten.">
+<meta name="theme-color" content="#a3203a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: schmale Kopfzeile mit Filtern; Rezept als Raster – links Zutaten und Schritte, rechts mitlaufendes Nährwert-Etikett; am Handy einspaltig, Nährwerte direkt unter dem Titel. */
+:root {
+  --bg: #f2f4ef;          /* Kreide mit Kräuterstich */
+  --flaeche: #ffffff;
+  --tinte: #211b26;       /* Auberginenschwarz */
+  --leise: #625c69;
+  --linie: #d9dcd3;
+  --akzent: #a3203a;      /* Granatapfel */
+  --akzent-weich: #f6e3e6;
+  --kraut: #3f6b45;       /* Petersilie */
+  --safran: #c98a12;
+  --sumach: #7a2f45;
+  --f-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --f-text: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --radius: 14px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16131a; --flaeche: #211d26; --tinte: #efebf1; --leise: #a7a0ae; --linie: #363040;
+    --akzent: #e45a72; --akzent-weich: #3a1f28; --kraut: #84b98b; --safran: #e3b04b; --sumach: #d27b95;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #16131a; --flaeche: #211d26; --tinte: #efebf1; --leise: #a7a0ae; --linie: #363040;
+  --akzent: #e45a72; --akzent-weich: #3a1f28; --kraut: #84b98b; --safran: #e3b04b; --sumach: #d27b95;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tinte);
+  font: 16px/1.55 var(--f-text);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+button, input { font: inherit; color: inherit; }
+a { color: var(--akzent); }
+:focus-visible { outline: 3px solid var(--safran); outline-offset: 2px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.huelle { max-width: 1120px; margin: 0 auto; }
+
+/* Kopf */
+.leiste {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
+  padding-block: 18px 12px;
+}
+.marke-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--tinte); }
+.marke-logo svg { width: 30px; height: 30px; flex: none; }
+.marke-logo span { font: 800 1.15rem/1 var(--f-display); letter-spacing: -0.01em; }
+nav { display: flex; gap: 4px; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 999px; padding: 4px; }
+nav a { text-decoration: none; color: var(--leise); padding: 6px 14px; border-radius: 999px; font-weight: 500; font-size: 0.93rem; }
+nav a[aria-current="page"] { background: var(--tinte); color: var(--bg); }
+
+.filter { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 4px 22px; border-bottom: 1px solid var(--linie); }
+.chip {
+  border: 1px solid var(--linie); background: var(--flaeche); border-radius: 999px;
+  padding: 6px 13px; font-size: 0.88rem; cursor: pointer; line-height: 1.3;
+}
+.chip:hover { border-color: var(--leise); }
+.chip.an { background: var(--kraut); border-color: var(--kraut); color: var(--flaeche); }
+.chip.an::before { content: "✓ "; }
+.chip.leeren { background: transparent; border-style: dashed; color: var(--leise); }
+
+/* Tagesnavigation */
+.tagnav { display: flex; align-items: center; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+.tagnav .datum { margin: 0 6px; font-weight: 600; }
+.pfeil {
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--linie); background: var(--flaeche);
+  cursor: pointer; font-size: 1.2rem; line-height: 1; display: grid; place-items: center;
+}
+.zurueck { border: none; background: none; color: var(--akzent); cursor: pointer; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Rezept */
+.rezept {
+  display: grid; gap: 28px 48px; padding-top: 28px;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-areas: "kopf naehr" "zutaten naehr" "schritte naehr";
+  align-items: start;
+}
+.r-kopf { grid-area: kopf; min-width: 0; }
+.naehr { grid-area: naehr; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+.zutaten { grid-area: zutaten; min-width: 0; }
+.schritte { grid-area: schritte; min-width: 0; }
+
+.eyebrow { margin: 0 0 10px; font-size: 0.78rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--akzent); font-weight: 600; }
+.eyebrow .zaehler { color: var(--leise); margin-left: 8px; letter-spacing: 0.04em; font-weight: 500; }
+.zurueck-link { text-decoration: none; }
+h1 {
+  font: 800 clamp(1.9rem, 4.6vw, 3.1rem)/1.04 var(--f-display);
+  letter-spacing: -0.025em; margin: 0 0 14px; text-wrap: balance; max-width: 22ch;
+}
+.lead { font-size: 1.08rem; color: var(--leise); margin: 0 0 18px; max-width: 60ch; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-bottom: 14px; }
+.zeit { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+.zeit svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.portionen { display: inline-flex; align-items: center; gap: 10px; }
+.rund {
+  width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--linie); background: var(--flaeche);
+  cursor: pointer; font-size: 1.05rem; line-height: 1; display: grid; place-items: center;
+}
+.rund:hover, .pfeil:hover { border-color: var(--leise); }
+.marken { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+.marke {
+  font-size: 0.78rem; padding: 3px 9px; border-radius: 6px; font-weight: 500;
+  background: color-mix(in srgb, var(--kraut) 14%, transparent); color: var(--kraut);
+}
+.marke.angepasst { background: transparent; border: 1px dashed color-mix(in srgb, var(--kraut) 60%, transparent); }
+.aktionen { display: flex; flex-wrap: wrap; gap: 8px; }
+.knopf {
+  border: 1px solid var(--linie); background: var(--flaeche); border-radius: 10px;
+  padding: 9px 15px; cursor: pointer; font-weight: 500; font-size: 0.93rem;
+}
+.knopf:hover { border-color: var(--leise); }
+.knopf.haupt { background: var(--akzent); border-color: var(--akzent); color: var(--flaeche); }
+.knopf.haupt:hover { filter: brightness(1.08); }
+.knopf.gemerkt { color: var(--akzent); border-color: var(--akzent); }
+.meldung { min-height: 1.4em; margin: 10px 0 0; font-size: 0.9rem; color: var(--kraut); }
+.kopierfeld { display: block; width: 100%; min-height: 9em; margin-top: 8px; font: 0.85rem/1.4 ui-monospace, monospace; border-radius: 8px; border: 1px solid var(--linie); background: var(--bg); padding: 8px; }
+
+h2 { font: 700 1.35rem/1.2 var(--f-display); margin: 0 0 14px; letter-spacing: -0.01em; }
+
+/* Nährwert-Etikett */
+.naehr {
+  background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--radius);
+  padding: 20px 20px 16px; font-variant-numeric: tabular-nums;
+}
+.etikett { margin: 0 0 4px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--leise); font-weight: 600; }
+.energie { margin: 0; font-weight: 500; }
+.energie .kcal { font: 800 2.6rem/1 var(--f-display); letter-spacing: -0.03em; }
+.energie .kj { color: var(--leise); font-size: 0.9rem; margin-left: 6px; }
+.ri { margin: 4px 0 16px; color: var(--leise); font-size: 0.85rem; }
+.makro { display: flex; height: 12px; border-radius: 6px; overflow: hidden; gap: 2px; }
+.makro span { display: block; min-width: 2px; }
+.m-p { background: var(--kraut); }
+.m-f { background: var(--safran); }
+.m-k { background: var(--sumach); }
+.makro-legende { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; padding: 0; margin: 8px 0 14px; font-size: 0.82rem; color: var(--leise); }
+.makro-legende i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: 0; }
+.naehr-tabelle { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.naehr-tabelle th, .naehr-tabelle td { padding: 7px 0; border-top: 1px solid var(--linie); text-align: right; }
+.naehr-tabelle thead th { border-top: none; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--leise); font-weight: 600; padding-top: 0; }
+.naehr-tabelle th[scope="row"] { text-align: left; font-weight: 500; }
+.naehr-tabelle tr.sub th { padding-left: 14px; font-weight: 400; color: var(--leise); }
+.naehr-tabelle td:last-child { width: 96px; white-space: nowrap; color: var(--leise); }
+.balken { display: inline-block; width: 38px; height: 5px; border-radius: 3px; background: var(--linie); margin-right: 7px; vertical-align: middle; overflow: hidden; }
+.balken span { display: block; height: 100%; background: var(--tinte); opacity: 0.7; }
+.fussnote { margin: 12px 0 0; font-size: 0.74rem; line-height: 1.45; color: var(--leise); }
+
+/* Zutaten */
+.hinweis {
+  background: var(--akzent-weich); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 0.9rem;
+}
+.hinweis .etikett { color: var(--akzent); }
+.hinweis ul { margin: 4px 0 6px; padding-left: 18px; }
+.hinweis p:last-child { margin: 0; color: var(--leise); font-size: 0.82rem; }
+.zutatenliste { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 32px; }
+.zutatenliste li { break-inside: avoid; border-bottom: 1px solid var(--linie); }
+.zutatenliste label { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; cursor: pointer; }
+.zutatenliste input { margin-top: 4px; accent-color: var(--kraut); width: 16px; height: 16px; flex: none; }
+.z-text { display: flex; flex-direction: column; }
+.notiz, .tausch { font-size: 0.8rem; color: var(--leise); }
+.tausch { color: var(--akzent); }
+.zutatenliste input:checked + .z-text { text-decoration: line-through; color: var(--leise); }
+.zutatenliste li.entfaellt .z-text { text-decoration: line-through; color: var(--leise); }
+
+/* Schritte – echte Reihenfolge, daher nummeriert */
+.schritte ol { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 18px; max-width: 66ch; }
+.schritte li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 12px; }
+.schritte li::before {
+  content: counter(s); font: 700 0.95rem/1 var(--f-display); width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; border: 1.5px solid var(--akzent); color: var(--akzent);
+}
+.tipp { margin: 22px 0 0; padding: 12px 14px; border-left: 3px solid var(--safran); background: color-mix(in srgb, var(--safran) 10%, transparent); border-radius: 0 8px 8px 0; max-width: 66ch; }
+
+/* Liste */
+.alle { padding-top: 28px; }
+.alle-kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.alle-kopf h1 { margin-bottom: 4px; }
+.zaehler { color: var(--leise); margin: 0; }
+.suche { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 18px 0 22px; }
+.suche input[type="search"] {
+  flex: 1 1 280px; min-width: 0; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--linie); background: var(--flaeche);
+}
+.schalter { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+.schalter input { accent-color: var(--kraut); width: 16px; height: 16px; }
+.karten { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.karte {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px; height: 100%;
+  padding: 16px; background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--radius);
+  text-decoration: none; color: var(--tinte);
+}
+.karte:hover { border-color: var(--akzent); }
+.k-titel { font: 700 1.05rem/1.25 var(--f-display); text-wrap: balance; }
+.herz { color: var(--akzent); }
+.k-werte { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.83rem; color: var(--leise); font-variant-numeric: tabular-nums; }
+.leer { padding: 40px 0; max-width: 56ch; }
+.leer h1 { font-size: 1.8rem; }
+
+footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--linie); color: var(--leise); font-size: 0.82rem; max-width: 70ch; }
+
+@media (max-width: 860px) {
+  .rezept { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kopf" "naehr" "zutaten" "schritte"; }
+  .naehr { position: static; }
+}
+@media (max-width: 560px) {
+  .zutatenliste { columns: 1; }
+  .leiste { padding-block: 14px 10px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rezept, .alle { animation: auftauchen 0.35s ease-out; }
+  @keyframes auftauchen { from { transform: translateY(6px); } to { transform: none; } }
+}
+</style>
+</head>
+<body>
+<div class="huelle">
+  <header class="leiste">
+    <a class="marke-logo" href="#heute">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="17" r="12" fill="var(--akzent)"/><path d="M12 5.5c1.2 1.6 2.6 2.4 4 2.4s2.8-.8 4-2.4" stroke="var(--kraut)" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="12" cy="16" r="1.7" fill="var(--bg)"/><circle cx="18.5" cy="14" r="1.7" fill="var(--bg)"/><circle cx="15" cy="21" r="1.7" fill="var(--bg)"/><circle cx="20.5" cy="20" r="1.7" fill="var(--bg)"/></svg>
+      <span>Nellys Tagesrezept</span>
+    </a>
+    <nav aria-label="Ansicht">
+      <a href="#heute" data-nav="heute">Heute</a>
+      <a href="#alle" data-nav="alle">Alle Rezepte</a>
+    </nav>
+  </header>
+  <div class="filter" id="filter" role="group" aria-label="Filter"></div>
+  <main id="app"></main>
+  <footer>
+    Eigene Rezepte, inspiriert von der gemüsebetonten Küche Yotam Ottolenghis und der Levante – nicht aus seinen Büchern übernommen.
+    Nährwerte sind aus den Zutaten berechnete Richtwerte und ersetzen keine Ernährungsberatung. Bei Allergien oder Unverträglichkeiten immer die Etiketten der gekauften Produkte prüfen.
+  </footer>
+</div>
+<script src="js/zutaten.js"></script>
+<script src="js/rezepte.js"></script>
+<script src="js/logik.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "Nellys Tagesrezept",
+  "short_name": "Tagesrezept",
+  "description": "Jeden Tag ein Rezept aus der levantinisch-mediterranen Gemüseküche, mit Filtern und Nährwerten.",
+  "lang": "de",
+  "start_url": "./#heute",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f4ef",
+  "theme_color": "#a3203a",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
