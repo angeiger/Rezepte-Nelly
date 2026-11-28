@@ -1,0 +1,64 @@
+name: Android-App bauen
+
+on:
+  push:
+    paths:
+      - 'index.html'
+      - 'icon.svg'
+      - 'js/**'
+      - 'android/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Daten prüfen
+        run: node tests/pruefen.js
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: APK bauen
+        working-directory: android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          gradle --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../Tagesrezept.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tagesrezept-apk
+          path: Tagesrezept.apk
+
+      # Auf dem Hauptzweig wird ein Release mit fester Download-Adresse veröffentlicht:
+      # https://github.com/<besitzer>/<repo>/releases/latest/download/Tagesrezept.apk
+      - name: Release veröffentlichen
+        if: github.ref_name == github.event.repository.default_branch
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Tagesrezept 1.0.${{ github.run_number }}
+          body: |
+            Android-App (APK) zum Installieren. Auf dem Handy herunterladen, öffnen und die Installation aus dieser Quelle erlauben.
+            Stand: ${{ github.sha }}
+          files: Tagesrezept.apk
+          make_latest: true

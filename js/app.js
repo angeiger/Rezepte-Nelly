@@ -149,7 +149,7 @@
             (opt.weiter ? '<button type="button" class="knopf haupt" data-aktion="weiter">Anderer Vorschlag</button>' : '') +
             '<button type="button" class="knopf' + (fav ? ' gemerkt' : '') + '" data-aktion="merken" aria-pressed="' + fav + '">' + (fav ? '♥ Gemerkt' : '♡ Merken') + '</button>' +
             '<button type="button" class="knopf" data-aktion="kopieren">Einkaufsliste kopieren</button>' +
-            ('wakeLock' in navigator ? '<button type="button" class="knopf" data-aktion="wach" aria-pressed="' + !!zustand.wachLock + '">' + (zustand.wachLock ? 'Bildschirm bleibt an' : 'Bildschirm anlassen') + '</button>' : '') +
+            (('wakeLock' in navigator || window.AndroidApp) ? '<button type="button" class="knopf" data-aktion="wach" aria-pressed="' + !!zustand.wachLock + '">' + (zustand.wachLock ? 'Bildschirm bleibt an' : 'Bildschirm anlassen') + '</button>' : '') +
           '</div>' +
           '<p class="meldung" role="status" aria-live="polite"></p>' +
         '</header>' +
@@ -311,6 +311,13 @@
   }
 
   async function wachHalten($m) {
+    // In der Android-App übernimmt die App selbst das Wachhalten
+    if (window.AndroidApp) {
+      zustand.wachLock = zustand.wachLock ? null : { app: true };
+      window.AndroidApp.bildschirmAn(!!zustand.wachLock);
+      zeichne();
+      return;
+    }
     if (zustand.wachLock) {
       try { await zustand.wachLock.release(); } catch (e) { /* egal */ }
       zustand.wachLock = null;
@@ -333,7 +340,7 @@
 
   // Offline-Fähigkeit, wenn die App über einen eigenen Webserver läuft (z. B. GitHub Pages)
   try {
-    if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window.self && document.querySelector('link[rel="manifest"]')) {
+    if (!window.AndroidApp && 'serviceWorker' in navigator && location.protocol === 'https:' && window.top === window.self && document.querySelector('link[rel="manifest"]')) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
   } catch (e) { /* egal */ }

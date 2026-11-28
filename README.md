@@ -14,11 +14,22 @@ Web-App, die jeden Tag ein Rezept aus der gemüsebetonten, levantinisch-mediterr
 `index.html` im Browser öffnen – fertig, keine Installation nötig.
 Über GitHub Pages (Settings → Pages → Branch wählen) läuft sie auch am Handy und lässt sich dort über „Add to Home screen" als App installieren und offline nutzen.
 
+## Android-App (APK)
+Bei jeder Änderung baut GitHub Actions automatisch eine APK (`.github/workflows/android.yml`).
+Die neueste Version liegt immer unter
+**https://github.com/angeiger/Rezepte-Nelly/releases/latest/download/Tagesrezept.apk**
+– diesen Link kann man direkt verschicken. Auf dem Handy öffnen, herunterladen und beim ersten Mal die Installation „aus dieser Quelle" erlauben.
+
+Die App enthält die komplette Web-App und läuft offline (nur die Schriftarten kommen aus dem Netz, ohne Netz wird die Systemschrift verwendet).
+
+**Signatur:** Die APK wird mit `android/app/tagesrezept.keystore` signiert, damit neue Versionen sich über die alte installieren lassen. Da das Repo öffentlich ist, ist dieser Schlüssel ebenfalls öffentlich – für eine private Rezept-App ohne Berechtigungen vertretbar. Wer das nicht will, legt einen eigenen Schlüssel als Repository-Secrets an (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, optional `KEY_PASSWORD`); dann wird automatisch dieser verwendet. Achtung: Nach einem Schlüsselwechsel muss die App einmal deinstalliert und neu installiert werden (Favoriten gehen dabei verloren).
+
 ## Aufbau
 - `js/zutaten.js` – Zutaten mit Nährwerten pro 100 g, Stückgewichten, Kennzeichen (Gluten, Laktose …) und Ersatz-Zutaten
 - `js/rezepte.js` – die Rezepte (Mengen in g, ml, EL, TL, Stk, Bund, Prise)
 - `js/logik.js` – Filter, Austausch, Nährwertberechnung, Tagesauswahl (ohne DOM, testbar)
 - `js/app.js` – Oberfläche
+- `android/` – Android-Hülle (WebView), packt die Web-App beim Bauen ein
 - `tests/pruefen.js` – Datenprüfung und Nährwerttabelle aller Rezepte: `node tests/pruefen.js`
 
 ## Neues Rezept hinzufügen
