@@ -1,6 +1,6 @@
 // Offline-Cache für die App-Dateien. Bei Änderungen VERSION erhöhen.
-const VERSION = 'tagesrezept-v1';
-const DATEIEN = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg',
+const VERSION = 'tagesrezept-v2';
+const DATEIEN = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'js/zutaten.js', 'js/rezepte.js', 'js/logik.js', 'js/app.js'];
 
 self.addEventListener('install', (e) => {
